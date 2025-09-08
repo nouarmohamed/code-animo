@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { Rnd } from "react-rnd";
 import Editor from '@monaco-editor/react';
 import { createHighlighter } from "shiki";
@@ -47,17 +47,22 @@ interface Props {
     codeBoxStyles: CodeBoxStyles
     setCodeBoxStyles: (styles: CodeBoxStyles) => void
     onRndChange: (d: any, deltaResizeDir: any, ref: any, delta: any, position: any) => void
-}
-const CodeBox = ({language = "javascript", theme = "github-dark-dimmed", boxStyle, codeBoxStyles, onSelect, onUnSelect, isSelected, setCodeBoxStyles, onRndChange }: Props) => {
+      animatedCode?: string
+    isTypingMode?: boolean
+    onCodeChange?: (code: string) => void
+  }
+const CodeBox = ({language = "javascript", theme = "github-dark-dimmed", boxStyle, codeBoxStyles, onSelect, onUnSelect, isSelected, setCodeBoxStyles, onRndChange, animatedCode, isTypingMode = false, onCodeChange }: Props) => {
     const [editorInstance, setEditorInstance] = useState<monaco.editor.IStandaloneCodeEditor | null>(null);
     const [fileName, setFileName] = useState<string | null>(null);
     const [editingName, setEditingName] = useState(false);
-    const [bgThemeColor, setBgThemeColor] = useState('#000000');
     const [isHighlighterReady, setIsHighlighterReady] = useState(false);
     const ref = useRef<HTMLDivElement | null>(null);
     const wrapperRef = useRef<HTMLDivElement | null>(null);
     const innerRef = useRef<HTMLDivElement | null>(null);
-
+        const [codeContent, setCodeContent] = useState(`function sayHello() {
+    console.log("Hello, World!");
+}`);
+    const isUpdatingFromAnimation = useRef(false);
     // onClickOutside
   useEffect(() => {
     const wrapper = wrapperRef.current;
@@ -114,6 +119,38 @@ const CodeBox = ({language = "javascript", theme = "github-dark-dimmed", boxStyl
     
     const ext = getExtensionFromFilename(fileName ?? "");
     const icon = getFileIcon[ext] ?? getFileIcon["txt"];
+
+  //animation
+  // دالة معالجة تغيير المحرر
+  const handleEditorChange = useCallback((value: string | undefined) => {
+    if (value !== undefined && !isUpdatingFromAnimation.current) {
+      setCodeContent(value);
+      onCodeChange?.(value);
+    }
+  }, [onCodeChange]);
+
+  // تحديث المحرر عند تغيير الكود المتحرك
+  useEffect(() => {
+    if (isTypingMode && animatedCode !== undefined && editorInstance) {
+      isUpdatingFromAnimation.current = true;
+      
+      editorInstance.setValue(animatedCode);
+      setCodeContent(animatedCode);
+      
+      // إعادة تعيين المؤشر في نهاية النص
+      const model = editorInstance.getModel();
+      if (model) {
+        const lineCount = model.getLineCount();
+        const lastLineLength = model.getLineLength(lineCount);
+        editorInstance.setPosition({ lineNumber: lineCount, column: lastLineLength + 1 });
+      }
+      
+      setTimeout(() => {
+        isUpdatingFromAnimation.current = false;
+      }, 50);
+    }
+  }, [animatedCode, isTypingMode, editorInstance]);
+  // نهاية animation
 
     return (
       <section ref={wrapperRef} className="flex justify-center items-center w-full h-full">
@@ -209,16 +246,22 @@ const CodeBox = ({language = "javascript", theme = "github-dark-dimmed", boxStyl
                 <Editor
                     theme={theme}
                     language={language}
-                    defaultValue={`function sayHello() {
-    console.log("Hello, World!");
-}`}
+                    value={codeContent} // بدلاً من defaultValue
+                    onChange={handleEditorChange} // أضف هذا
                     beforeMount={handleEditorWillMount}
                     onMount={(editor) => {
-                    setEditorInstance(editor);
-                    // تطبيق الثيم بعد التحميل مباشرة
-                    if (isHighlighterReady) {
-                        monaco.editor.setTheme(theme);
-                    }
+                      setEditorInstance(editor);
+                      
+                      // إضافة مستمع تغيير المحتوى
+                      editor.onDidChangeModelContent(() => {
+                        const value = editor.getValue();
+                        handleEditorChange(value);
+                      });
+
+                      // تطبيق الثيم بعد التحميل مباشرة
+                      if (isHighlighterReady) {
+                          monaco.editor.setTheme(theme);
+                      }
                     }}
                     options={{
                     minimap: { enabled: false },
@@ -232,7 +275,6 @@ const CodeBox = ({language = "javascript", theme = "github-dark-dimmed", boxStyl
 
                     lineNumbers: "off",
                     scrollBeyondLastLine: false,
-                    readOnly: false,
                     padding: { 
                         top: codeBoxStyles.paddingTop, 
                         bottom: codeBoxStyles.paddingBottom,
@@ -246,7 +288,8 @@ const CodeBox = ({language = "javascript", theme = "github-dark-dimmed", boxStyl
                     wordWrapColumn: 120,
                     wrappingIndent: "indent",
                     renderLineHighlight: "none",
-                    cursorBlinking: "blink",
+                    readOnly: isTypingMode, // أضف هذا السطر
+                    cursorBlinking: isTypingMode ? "solid" : "blink", // عدّل هذا السطر
                     smoothScrolling: true,
                     fontSize: 20,
                     guides: {

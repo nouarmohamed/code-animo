@@ -11,6 +11,10 @@ const Editor = () => {
   const [theme, setTheme] = useState("github-dark-dimmed")
   const [selectedElement, setSelectedElement] = useState<string | null>(null)
 
+  const [isTypingMode, setIsTypingMode] = useState(false)
+const [animatedCode, setAnimatedCode] = useState("")
+const [originalCode, setOriginalCode] = useState("")
+
     // إضافة state للتكبير/التصغير
   const [canvasZoom, setCanvasZoom] = useState(1)
   const [canvasPosition, setCanvasPosition] = useState({ x: 0, y: 0 })
@@ -273,7 +277,13 @@ const Editor = () => {
                   onRndChange={handleRndChange}
                   onSelect={handleCodeBoxSelect}
                   onUnSelect={() => setSelectedElement(null)}
-                  isSelected={selectedElement === 'codebox'} 
+                  isSelected={selectedElement === 'codebox'}
+                    // Props جديدة للأنيميشن
+  animatedCode={animatedCode}
+  isTypingMode={isTypingMode}
+  onCodeChange={(code) => {
+    setOriginalCode(code)
+  }}
                 />
               </div>
             </div>
@@ -288,6 +298,13 @@ const Editor = () => {
                 codeBoxStyles={codeBoxStyles}
                 setCodeBoxStyles={setCodeBoxStyles}
                 onBackToBackground={handleBackToBackground}
+                  // Props جديدة
+  originalCode={originalCode}
+  animatedCode={animatedCode}
+  setAnimatedCode={setAnimatedCode}
+  isTypingMode={isTypingMode}
+  setIsTypingMode={setIsTypingMode}
+
               />
             ) : (
               <WrapperSidebar  

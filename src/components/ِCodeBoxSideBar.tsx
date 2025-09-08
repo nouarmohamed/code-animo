@@ -8,11 +8,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from "./ui/select"
+import TypingAnimation from "./TypingAnimation"
 
 const CodeBoxSidebar = ({ 
   codeBoxStyles, 
   setCodeBoxStyles,
-  onBackToBackground 
+  onBackToBackground,
+  originalCode,
+  animatedCode,
+  setAnimatedCode,
+  isTypingMode,
+  setIsTypingMode,
 }) => {
   const [activeTab, setActiveTab] = useState("design")
 
@@ -420,6 +426,12 @@ const CodeBoxSidebar = ({
           </div>
         )}
       </div>
+      <TypingAnimation
+  originalCode={originalCode}
+  onAnimatedCodeChange={setAnimatedCode}
+  isAnimating={isTypingMode}
+  setIsAnimating={setIsTypingMode}
+/>
     </aside>
   )
 }
