@@ -9,6 +9,7 @@ export const companies = [
 
 export const availableThemes = [
   // Dark Themes
+  'github-dark-dimmed',
   'andromeeda',
   'aurora-x',
   'ayu-dark',
@@ -21,7 +22,6 @@ export const availableThemes = [
   'dracula-soft',
   'github-dark',
   'github-dark-default',
-  'github-dark-dimmed',
   'github-dark-high-contrast',
   'material-theme',
   'material-theme-darker',
@@ -44,18 +44,23 @@ export const availableThemes = [
   'tokyo-night',
   'vesper',
   'vitesse-dark',
-  'vscode-dark-plus',
   
   // Light Themes  
-  'ayu-light',
   'github-light',
   'github-light-default',
   'github-light-high-contrast',
   'light-plus',
   'material-theme-lighter',
   'min-light',
-  'slack-light',
+  'snazzy-light',
   'solarized-light',
   'vitesse-light',
-  'vscode-light-plus'
+];
+
+export const availableLanguages = [
+  'javascript', 'typescript', 'python', 'java', 'cpp', 'c', 'csharp',
+  'php', 'ruby', 'go', 'rust', 'swift', 'kotlin', 'scala', 'dart',
+  'html', 'css', 'scss', 'less', 'json', 'xml', 'yaml', 'markdown',
+  'sql', 'shell', 'bash', 'powershell', 'dockerfile', 'nginx',
+  'apache', 'git-commit', 'git-rebase', 'diff', 'plaintext'
 ];

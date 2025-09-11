@@ -57,14 +57,14 @@ const TopNavbar = ({ onExport }: TopNavbarProps) => {
   return (
     <nav className="bg-white border-b border-gray-200 px-6 py-3 flex items-center justify-between">
       {/* Left Section - Logo and App Name */}
-      <div className="flex items-center gap-3">
+      <a href="/" className="flex items-center gap-3">
         <img
           src="/logo.png" // Place your logo.svg file inside the public folder
           alt="CodeAnimo Logo"
           className="w-18"
         />
         <h2 className="text-2xl font-bold font-Poppins text-dark-800 max-sm:hidden">CodeAnimo</h2>
-      </div>
+      </a>
 
       {/* Center Section - Navigation Items */}
       <div className="flex items-center gap-2">

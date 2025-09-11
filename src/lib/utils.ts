@@ -47,3 +47,25 @@ export const getExtensionFromFilename = (filename: string): string => {
   const parts = filename.split('.');
   return parts.length > 1 ? parts.pop()!.toLowerCase() : '';
 };
+
+export const generateGradientStyle = (boxStyle) => {
+  switch (boxStyle.gradientType) {
+    case "linear":
+      return `linear-gradient(${boxStyle.gradientAngle}deg, ${boxStyle.fromColor}, ${boxStyle.toColor})`;
+    
+    case "radial":
+      return `radial-gradient(circle at ${boxStyle.gradientPosition}, ${boxStyle.fromColor}, ${boxStyle.toColor})`;
+    
+    case "conic": // تدرج مخروطي
+      return `conic-gradient(from ${boxStyle.gradientAngle}deg, ${boxStyle.fromColor}, ${boxStyle.toColor})`;
+    
+    case "solid":
+      return boxStyle.fromColor;
+    
+    case "transparent":
+      return "transparent";
+    
+    default:
+      return `linear-gradient(to right, ${boxStyle.fromColor}, ${boxStyle.toColor})`;
+  }
+};
