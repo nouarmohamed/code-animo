@@ -4,6 +4,8 @@ import Editor from '@monaco-editor/react'
 import { createHighlighter } from 'shiki'
 import { shikiToMonaco } from '@shikijs/monaco'
 import * as monaco from 'monaco-editor'
+import type { CodeBoxProps } from '../lib/types/editor';
+
 import {
     cn,
     generateGradientStyle,
@@ -13,75 +15,8 @@ import {
 } from '../lib/utils'
 import { availableLanguages, availableThemes } from '../lib/constents'
 
-interface BoxStyleProps {
-    fromColor: string
-    toColor: string
-    width: number
-    height: number
-    borderRadius: number
-    x: number
-    y: number
-    rotation: number
-}
 
-type CodeBoxStyles = {
-    x: number
-    y: number
-    width: number
-    height: number
-    rotation: number
-    scale: number
-    shadowX: number
-    shadowY: number
-    paddingTop: number
-    paddingRight: number
-    paddingBottom: number
-    paddingLeft: number
-    opacity: number
-    borderWidth: number
-    borderColor: string
-    alignX: 'left' | 'center' | 'right'
-    alignY: 'top' | 'center' | 'bottom'
-    autoWidth: boolean
-    autoHeight: boolean
-    headerBackgroundColor: string
-}
-
-interface Props {
-    language?: string
-    theme?: string
-    boxStyle: BoxStyleProps
-    onSelect: () => void
-    onUnSelect: () => void
-    isSelected: boolean
-    codeBoxStyles: CodeBoxStyles
-    setCodeBoxStyles: (styles: CodeBoxStyles) => void
-    onRndChange: (
-        d: any,
-        deltaResizeDir: any,
-        ref: any,
-        delta: any,
-        position: any
-    ) => void
-    animatedCode?: string
-    isTypingMode?: boolean
-    onCodeChange?: (code: string) => void
-    setBackgroundBoxStyles?: (styles: any) => void
-}
-const CodeBox = ({
-    language = 'javascript',
-    theme = 'github-dark-dimmed',
-    boxStyle,
-    codeBoxStyles,
-    onSelect,
-    onUnSelect,
-    isSelected,
-    setCodeBoxStyles,
-    animatedCode,
-    isTypingMode = false,
-    onCodeChange,
-    setBackgroundBoxStyles,
-}: Props) => {
+const CodeBox = ({ ...props }: CodeBoxProps) => {
     const [editorInstance, setEditorInstance] = useState<monaco.editor.IStandaloneCodeEditor | null>(null)
     const [fileName, setFileName] = useState<string | null>(null)
     const [editingName, setEditingName] = useState(false)
@@ -106,7 +41,7 @@ const CodeBox = ({
             // إذا innerRef موجود والهدف داخل inner => نعتبره select
             if (innerRef.current && innerRef.current.contains(target)) {
                 // click inside codebox
-                onSelect()
+                props.onSelect()
                 return
             }
             // أما لو الهدف داخل الـ section (wrapper) لكن ليس داخل inner => unselect
@@ -115,7 +50,7 @@ const CodeBox = ({
                 wrapper.contains(target) &&
                 (!innerRef.current || !innerRef.current.contains(target))
             ) {
-                onUnSelect()
+                props.onUnSelect()
             }
         }
 
@@ -123,32 +58,32 @@ const CodeBox = ({
         wrapper.addEventListener('mousedown', handleWrapperClick)
         return () =>
             wrapper.removeEventListener('mousedown', handleWrapperClick)
-    }, [onSelect, onUnSelect])
+    }, [props.onSelect, props.onUnSelect])
 
     // تحديث اللغة عند تغيير البروبس
     useEffect(() => {
-        if (editorInstance && language && isHighlighterReady) {
+        if (editorInstance && props.language && isHighlighterReady) {
             const model = editorInstance.getModel()
             if (model) {
-                monaco.editor.setModelLanguage(model, language)
+                monaco.editor.setModelLanguage(model, props.language)
             }
         }
-    }, [language, editorInstance, isHighlighterReady])
+    }, [props.language, editorInstance, isHighlighterReady])
 
 useEffect(() => {
-  if (theme && isHighlighterReady && highlighter) { // أضف شرط highlighter
-    monaco.editor.setTheme(theme);
+  if (props.theme && isHighlighterReady && highlighter) { // أضف شرط highlighter
+    monaco.editor.setTheme(props.theme);
     
     // تحديث لون الخلفية للثيم الجديد
     try {
-      const themeData = highlighter.getTheme(theme);
+      const themeData = highlighter.getTheme(props.theme);
       const bgColor = themeData.bg || '#1e1e1e';
       setEditorBgColor(bgColor);
     } catch (error) {
       console.log('Could not get theme background color');
     }
   }
-}, [theme, isHighlighterReady, highlighter]); // أضف highlighter للتبعيات
+}, [props.theme, isHighlighterReady, highlighter]); // أضف highlighter للتبعيات
 
 const handleEditorWillMount = async (monacoInstance: typeof monaco) => {
   setIsLoadingHighlighter(true);
@@ -156,7 +91,7 @@ const handleEditorWillMount = async (monacoInstance: typeof monaco) => {
     console.log('Loading highlighter with all themes and languages...');
     
     const newHighlighter = await createHighlighter({
-      themes: availableThemes,
+      themes: [props.theme,...availableThemes],
       langs: availableLanguages,
     });
     
@@ -164,7 +99,7 @@ const handleEditorWillMount = async (monacoInstance: typeof monaco) => {
     shikiToMonaco(newHighlighter, monacoInstance);
     
     // استخراج لون خلفية الثيم الحالي
-    const themeData = newHighlighter.getTheme(theme);
+    const themeData = newHighlighter.getTheme(props.theme);
     const bgColor = themeData.bg || '#1e1e1e';
     setEditorBgColor(bgColor);
     
@@ -177,14 +112,14 @@ const handleEditorWillMount = async (monacoInstance: typeof monaco) => {
     // fallback
     try {
       const fallbackHighlighter = await createHighlighter({
-        themes: [theme, 'github-dark', 'github-light', 'one-dark-pro'],
-        langs: [language, 'javascript', 'typescript', 'html', 'css']
+        themes: [props.theme, 'github-dark', 'github-light', 'one-dark-pro'],
+        langs: [props.language, 'javascript', 'typescript', 'html', 'css']
       });
       
       setHighlighter(fallbackHighlighter); // احفظ الـ fallback أيضاً
       shikiToMonaco(fallbackHighlighter, monacoInstance);
 
-      const themeData = fallbackHighlighter.getTheme(theme);
+      const themeData = fallbackHighlighter.getTheme(props.theme);
       const bgColor = themeData.bg || '#1e1e1e';
       setEditorBgColor(bgColor);
       
@@ -208,19 +143,19 @@ const handleEditorWillMount = async (monacoInstance: typeof monaco) => {
         (value: string | undefined) => {
             if (value !== undefined && !isUpdatingFromAnimation.current) {
                 setCodeContent(value)
-                onCodeChange?.(value)
+                props.onCodeChange?.(value)
             }
         },
-        [onCodeChange]
+        [props.onCodeChange]
     )
 
     // تحديث المحرر عند تغيير الكود المتحرك
     useEffect(() => {
-        if (isTypingMode && animatedCode !== undefined && editorInstance) {
+        if (props.isTypingMode && props.animatedCode !== undefined && editorInstance) {
             isUpdatingFromAnimation.current = true
 
-            editorInstance.setValue(animatedCode)
-            setCodeContent(animatedCode)
+            editorInstance.setValue(props.animatedCode)
+            setCodeContent(props.animatedCode)
 
             // إعادة تعيين المؤشر في نهاية النص
             const model = editorInstance.getModel()
@@ -237,7 +172,7 @@ const handleEditorWillMount = async (monacoInstance: typeof monaco) => {
                 isUpdatingFromAnimation.current = false
             }, 50)
         }
-    }, [animatedCode, isTypingMode, editorInstance])
+    }, [props.animatedCode, props.isTypingMode, editorInstance])
     // نهاية animation
 
     return (
@@ -247,29 +182,29 @@ const handleEditorWillMount = async (monacoInstance: typeof monaco) => {
         >
             <Rnd
                 default={{
-                    x: boxStyle?.x || 100,
-                    y: boxStyle?.y || 100,
-                    width: boxStyle?.width || boxStyle.width,
-                    height: boxStyle?.height || boxStyle.height,
+                    x: props.boxStyle?.x || 100,
+                    y: props.boxStyle?.y || 100,
+                    width: props.boxStyle?.width || props.boxStyle.width,
+                    height: props.boxStyle?.height || props.boxStyle.height,
                 }}
                 size={{
-                    width: boxStyle?.width || boxStyle.width,
-                    height: boxStyle?.height || boxStyle.height,
+                    width: props.boxStyle?.width || props.boxStyle.width,
+                    height: props.boxStyle?.height || props.boxStyle.height,
                 }}
                 position={{
-                    x: boxStyle?.x || 100,
-                    y: boxStyle?.y || 100,
+                    x: props.boxStyle?.x || 100,
+                    y: props.boxStyle?.y || 100,
                 }}
                 onDragStop={(e, d) => {
-                    setBackgroundBoxStyles?.({
-                        ...boxStyle,
+                    props.setBackgroundBoxStyles?.({
+                        ...props.boxStyle,
                         x: d.x,
                         y: d.y,
                     })
                 }}
                 onResizeStop={(e, direction, ref, delta, position) => {
-                    setBackgroundBoxStyles?.({
-                        ...boxStyle,
+                    props.setBackgroundBoxStyles?.({
+                        ...props.boxStyle,
                         width: parseInt(ref.style.width),
                         height: parseInt(ref.style.height),
                         x: position.x,
@@ -277,15 +212,15 @@ const handleEditorWillMount = async (monacoInstance: typeof monaco) => {
                     })
 
                     // تحديث boxStyle أيضاً
-                    setBackgroundBoxStyles?.((prev) => ({
+                    props.setBackgroundBoxStyles?.((prev) => ({
                         ...prev,
                         width: parseInt(ref.style.width),
                         height: parseInt(ref.style.height),
                     }))
                 }}
                 style={{
-                    rotate: `${boxStyle?.rotation || 0}deg`,
-                    borderRadius: boxStyle.borderRadius,
+                    rotate: `${props.boxStyle?.rotation || 0}deg`,
+                    borderRadius: props.boxStyle.borderRadius,
                 }}
                 dragHandleClassName="background-drag-handle"
             >
@@ -293,46 +228,46 @@ const handleEditorWillMount = async (monacoInstance: typeof monaco) => {
                     ref={ref}
                     className="cursor-move relative w-full h-full background-drag-handle"
                       style={{
-    background: generateGradientStyle(boxStyle),
-    borderRadius: boxStyle.borderRadius,
+    background: generateGradientStyle(props.boxStyle),
+    borderRadius: props.boxStyle.borderRadius,
   }}
                 >
                     <Rnd
                     onMouseDown={(e) => e.stopPropagation()}
                         default={{
-                            x: codeBoxStyles.x,
-                            y: codeBoxStyles.y,
-                            width: codeBoxStyles.autoWidth
+                            x: props.codeBoxStyles.x,
+                            y: props.codeBoxStyles.y,
+                            width: props.codeBoxStyles.autoWidth
                                 ? 'auto'
-                                : codeBoxStyles.width,
-                            height: codeBoxStyles.autoHeight
+                                : props.codeBoxStyles.width,
+                            height: props.codeBoxStyles.autoHeight
                                 ? 'auto'
-                                : codeBoxStyles.height,
+                                : props.codeBoxStyles.height,
                         }}
                         size={{
-                            width: codeBoxStyles.autoWidth
+                            width: props.codeBoxStyles.autoWidth
                                 ? 'auto'
-                                : codeBoxStyles.width,
-                            height: codeBoxStyles.autoHeight
+                                : props.codeBoxStyles.width,
+                            height: props.codeBoxStyles.autoHeight
                                 ? 'auto'
-                                : codeBoxStyles.height,
+                                : props.codeBoxStyles.height,
                         }}
-                        position={{ x: codeBoxStyles.x, y: codeBoxStyles.y }}
+                        position={{ x: props.codeBoxStyles.x, y: props.codeBoxStyles.y }}
                         enableResizing={
-                            !codeBoxStyles.autoWidth ||
-                            !codeBoxStyles.autoHeight
+                            !props.codeBoxStyles.autoWidth ||
+                            !props.codeBoxStyles.autoHeight
                         }
                         dragHandleClassName="drag-handle"
                         onDragStop={(e, d) => {
-                            setCodeBoxStyles({
-                                ...codeBoxStyles,
+                            props.setCodeBoxStyles({
+                                ...props.codeBoxStyles,
                                 x: d.x,
                                 y: d.y,
                             })
                         }}
                         onResizeStop={(e, direction, ref, delta, position) => {
-                            setCodeBoxStyles({
-                                ...codeBoxStyles,
+                            props.setCodeBoxStyles({
+                                ...props.codeBoxStyles,
                                 width: parseInt(ref.style.width),
                                 height: parseInt(ref.style.height),
                                 x: position.x,
@@ -340,15 +275,16 @@ const handleEditorWillMount = async (monacoInstance: typeof monaco) => {
                             })
                         }}
                         style={{
-                            rotate: `${codeBoxStyles.rotation}deg`,
+                            rotate: `${props.codeBoxStyles.rotation}deg`,
                             borderRadius: '16px',
                             overflow: 'hidden',
                             transform: 'translate(-50%, -50%)',
-                            boxShadow: `${codeBoxStyles.shadowX}px ${codeBoxStyles.shadowY}px 30px rgba(0, 0, 0, 0.3)`,
-                            opacity: codeBoxStyles.opacity / 100,
-                            border: `${codeBoxStyles.borderWidth}px solid ${codeBoxStyles.borderColor}`,
+                            boxShadow: `${props.codeBoxStyles.shadowX}px ${props.codeBoxStyles.shadowY}px 30px rgba(0, 0, 0, 0.3)`,
+                            opacity: props.codeBoxStyles.opacity / 100,
+                            border: `${props.codeBoxStyles.borderWidth}px solid ${props.codeBoxStyles.borderColor}`,
+                            scale: props.codeBoxStyles.scale / 100,
                         }}
-                        onClick={onSelect}
+                        onClick={props.onSelect}
                     >
                         {isLoadingHighlighter && (
   <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-50 rounded-2xl">
@@ -365,7 +301,7 @@ const handleEditorWillMount = async (monacoInstance: typeof monaco) => {
                             )}
                         >
                             <div   style={{ 
-    backgroundColor: codeBoxStyles.headerBackgroundColor,
+    backgroundColor: props.codeBoxStyles.headerBackgroundColor,
   }} className="drag-handle flex gap-3 bg-[#2F343A] rounded-t-2xl h-17 items-center px-5">
                                 <div className="rounded-full h-5 w-5 bg-[#FF5F57]"></div>
                                 <div className="rounded-full h-5 w-5 bg-[#FEBC2E]"></div>
@@ -382,7 +318,7 @@ const handleEditorWillMount = async (monacoInstance: typeof monaco) => {
                                         <input
                                             className="pl-3 text-gray-300 font-Poppins text-lg font-medium outline-none mr-[-90px]"
                                             placeholder={`untitled.${getFileExtension(
-                                                language
+                                                props.language
                                             )}`}
                                             defaultValue={fileName ?? ''}
                                             onChange={(e) =>
@@ -391,7 +327,7 @@ const handleEditorWillMount = async (monacoInstance: typeof monaco) => {
                                             autoFocus
                                         />
                                         <button
-                                        style={{backgroundColor: codeBoxStyles.headerBackgroundColor}}
+                                        style={{backgroundColor: props.codeBoxStyles.headerBackgroundColor}}
                                             className={cn(
                                                 'p-2 cursor-pointer rounded-full transition-all duration-300 ease-in-out opacity-0 group-hover:opacity-100'
                                             )}
@@ -425,8 +361,8 @@ const handleEditorWillMount = async (monacoInstance: typeof monaco) => {
                             </div>
 
                             <Editor
-                                theme={theme}
-                                language={language}
+                                theme={props.theme}
+                                language={props.language}
                                 value={codeContent} // بدلاً من defaultValue
                                 onChange={handleEditorChange} // أضف هذا
                                 beforeMount={handleEditorWillMount}
@@ -441,7 +377,7 @@ const handleEditorWillMount = async (monacoInstance: typeof monaco) => {
 
                                     // تطبيق الثيم بعد التحميل مباشرة
                                     if (isHighlighterReady) {
-                                        monaco.editor.setTheme(theme)
+                                        monaco.editor.setTheme(props.theme)
                                     }
                                 }}
                                 options={{
@@ -457,10 +393,10 @@ const handleEditorWillMount = async (monacoInstance: typeof monaco) => {
                                     lineNumbers: 'off',
                                     scrollBeyondLastLine: false,
                                     padding: {
-                                        top: codeBoxStyles.paddingTop,
-                                        bottom: codeBoxStyles.paddingBottom,
-                                        left: codeBoxStyles.paddingLeft,
-                                        right: codeBoxStyles.paddingRight,
+                                        top: props.codeBoxStyles.paddingTop,
+                                        bottom: props.codeBoxStyles.paddingBottom,
+                                        left: props.codeBoxStyles.paddingLeft,
+                                        right: props.codeBoxStyles.paddingRight,
                                     },
                                     lineHeight: 24,
                                     fontFamily:
@@ -470,8 +406,8 @@ const handleEditorWillMount = async (monacoInstance: typeof monaco) => {
                                     wordWrapColumn: 120,
                                     wrappingIndent: 'indent',
                                     renderLineHighlight: 'none',
-                                    readOnly: isTypingMode, // أضف هذا السطر
-                                    cursorBlinking: isTypingMode
+                                    readOnly: props.isTypingMode, // أضف هذا السطر
+                                    cursorBlinking: props.isTypingMode
                                         ? 'solid'
                                         : 'blink', // عدّل هذا السطر
                                     smoothScrolling: true,

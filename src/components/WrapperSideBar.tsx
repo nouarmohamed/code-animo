@@ -10,23 +10,17 @@ import {
     SelectValue,
 } from './ui/select'
 import { availableLanguages, availableThemes } from '../lib/constents'
+import type { SidebarProps } from '../lib/types/editor'
 
-const WrapperSidebar = ({
-    boxStyle,
-    setBoxStyle,
-    language,
-    setLanguage,
-    theme,
-    setTheme,
-}) => {
+const WrapperSidebar = ({ ...props }: SidebarProps) => {
     const [sizeMode, setSizeMode] = useState('fixed')
     return (
         <aside className="w-72 bg-neutral-900 text-white border-l border-neutral-800 flex flex-col">
             {/* Background Section */}
-            <div className="p-5 border-b border-neutral-800">
-                <div className="flex items-center gap-2 mb-5">
-                    <div className="w-5 h-5 bg-green-500 rounded flex items-center justify-center">
-                        <span className="text-xs text-white">✓</span>
+            <div className="p-6 border-b border-neutral-800">
+                <div className="flex items-center gap-2 mb-6">
+                    <div className="w-6 h-6 bg-green-500 rounded flex items-center justify-center">
+                        <span className="text-sm text-white">✓</span>
                     </div>
                     <h2 className="text-lg font-semibold text-white">
                         Background
@@ -34,13 +28,13 @@ const WrapperSidebar = ({
                 </div>
 
                 {/* Size Mode */}
-                <div className="mb-5">
+                <div className="mb-6">
                     <Label className="text-sm font-medium text-neutral-300 mb-3 block">
                         Size Mode
                     </Label>
-                    <div className="flex gap-2">
+                    <div className="flex gap-3">
                         <button
-                            className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                            className={`flex-1 px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                                 sizeMode === 'fixed'
                                     ? 'bg-neutral-700 text-white'
                                     : 'bg-neutral-800 text-neutral-400 hover:bg-neutral-700'
@@ -50,7 +44,7 @@ const WrapperSidebar = ({
                             Fixed
                         </button>
                         <button
-                            className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                            className={`flex-1 px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                                 sizeMode === 'auto'
                                     ? 'bg-neutral-700 text-white'
                                     : 'bg-neutral-800 text-neutral-400 hover:bg-neutral-700'
@@ -63,21 +57,21 @@ const WrapperSidebar = ({
                 </div>
 
                 {/* Position */}
-                <div className="grid grid-cols-2 gap-3 mb-5">
+                <div className="grid grid-cols-2 gap-4 mb-6">
                     <div>
                         <Label className="text-xs text-neutral-400 mb-2 block">
                             X
                         </Label>
                         <Input
                             type="number"
-                            value={boxStyle.x || 0}
+                            value={props.boxStyle.x || 0}
                             onChange={(e) =>
-                                setBoxStyle({
-                                    ...boxStyle,
+                                props.setBoxStyle({
+                                    ...props.boxStyle,
                                     x: parseInt(e.target.value) || 0,
                                 })
                             }
-                            className="w-full h-8 bg-neutral-800 border-neutral-700 text-white text-sm px-2"
+                            className="w-full h-9 bg-neutral-800 border-neutral-700 text-white text-sm px-3"
                         />
                     </div>
                     <div>
@@ -86,34 +80,34 @@ const WrapperSidebar = ({
                         </Label>
                         <Input
                             type="number"
-                            value={boxStyle.y || 0}
+                            value={props.boxStyle.y || 0}
                             onChange={(e) =>
-                                setBoxStyle({
-                                    ...boxStyle,
+                                props.setBoxStyle({
+                                    ...props.boxStyle,
                                     y: parseInt(e.target.value) || 0,
                                 })
                             }
-                            className="w-full h-8 bg-neutral-800 border-neutral-700 text-white text-sm px-2"
+                            className="w-full h-9 bg-neutral-800 border-neutral-700 text-white text-sm px-3"
                         />
                     </div>
                 </div>
 
                 {/* Dimensions */}
-                <div className="grid grid-cols-2 gap-3 mb-5">
+                <div className="grid grid-cols-2 gap-4 mb-6">
                     <div>
                         <Label className="text-xs text-neutral-400 mb-2 block">
                             W
                         </Label>
                         <Input
                             type="number"
-                            value={boxStyle.width}
+                            value={props.boxStyle.width}
                             onChange={(e) =>
-                                setBoxStyle({
-                                    ...boxStyle,
+                                props.setBoxStyle({
+                                    ...props.boxStyle,
                                     width: parseInt(e.target.value) || 400,
                                 })
                             }
-                            className="w-full h-8 bg-neutral-800 border-neutral-700 text-white text-sm px-2"
+                            className="w-full h-9 bg-neutral-800 border-neutral-700 text-white text-sm px-3"
                         />
                     </div>
                     <div>
@@ -122,86 +116,86 @@ const WrapperSidebar = ({
                         </Label>
                         <Input
                             type="number"
-                            value={boxStyle.height}
+                            value={props.boxStyle.height}
                             onChange={(e) =>
-                                setBoxStyle({
-                                    ...boxStyle,
+                                props.setBoxStyle({
+                                    ...props.boxStyle,
                                     height: parseInt(e.target.value) || 200,
                                 })
                             }
-                            className="w-full h-8 bg-neutral-800 border-neutral-700 text-white text-sm px-2"
+                            className="w-full h-9 bg-neutral-800 border-neutral-700 text-white text-sm px-3"
                         />
                     </div>
                 </div>
 
                 {/* Fill Section */}
-                <div className="mb-5">
+                <div className="mb-6">
                     <Label className="text-sm font-medium text-neutral-300 mb-3 block">
                         Fill
                     </Label>
-                    <div className="flex gap-2">
+                    <div className="flex gap-3">
                         <div
-                            className="w-12 h-8 rounded border border-neutral-700"
-                            style={{ backgroundColor: boxStyle.fromColor }}
+                            className="w-14 h-9 rounded-md border border-neutral-700"
+                            style={{ backgroundColor: props.boxStyle.fromColor }}
                         />
                         <div
-                            className="w-12 h-8 rounded border border-neutral-700"
-                            style={{ backgroundColor: boxStyle.toColor }}
+                            className="w-14 h-9 rounded-md border border-neutral-700"
+                            style={{ backgroundColor: props.boxStyle.toColor }}
                         />
                     </div>
                 </div>
             </div>
-            {/* Gradient Type Section - أضف بعد Fill Section */}
-            <div className="mb-5">
+            {/* Gradient Type Section */}
+            <div className="p-6">
                 <Label className="text-sm font-medium text-neutral-300 mb-3 block">
                     Background Type
                 </Label>
-                <div className="grid grid-cols-2 gap-2 mb-3">
+                <div className="grid grid-cols-2 gap-3 mb-3">
                     <button
-                        className={`px-3 py-2 rounded-md text-sm transition-colors ${
-                            boxStyle.gradientType === 'linear'
+                        className={`px-4 py-2 rounded-md text-sm transition-colors ${
+                            props.boxStyle.gradientType === 'linear'
                                 ? 'bg-neutral-700 text-white'
                                 : 'bg-neutral-800 text-neutral-400 hover:bg-neutral-700'
                         }`}
                         onClick={() =>
-                            setBoxStyle({ ...boxStyle, gradientType: 'linear' })
+                            props.setBoxStyle({ ...props.boxStyle, gradientType: 'linear' })
                         }
                     >
                         Linear
                     </button>
                     <button
-                        className={`px-3 py-2 rounded-md text-sm transition-colors ${
-                            boxStyle.gradientType === 'radial'
+                        className={`px-4 py-2 rounded-md text-sm transition-colors ${
+                            props.boxStyle.gradientType === 'radial'
                                 ? 'bg-neutral-700 text-white'
                                 : 'bg-neutral-800 text-neutral-400 hover:bg-neutral-700'
                         }`}
                         onClick={() =>
-                            setBoxStyle({ ...boxStyle, gradientType: 'radial' })
+                            props.setBoxStyle({ ...props.boxStyle, gradientType: 'radial' })
                         }
                     >
                         Radial
                     </button>
                     <button
-                        className={`px-3 py-2 rounded-md text-sm transition-colors ${
-                            boxStyle.gradientType === 'solid'
+                        className={`px-4 py-2 rounded-md text-sm transition-colors ${
+                            props.boxStyle.gradientType === 'solid'
                                 ? 'bg-neutral-700 text-white'
                                 : 'bg-neutral-800 text-neutral-400 hover:bg-neutral-700'
                         }`}
                         onClick={() =>
-                            setBoxStyle({ ...boxStyle, gradientType: 'solid' })
+                            props.setBoxStyle({ ...props.boxStyle, gradientType: 'solid' })
                         }
                     >
                         Solid
                     </button>
                     <button
-                        className={`px-3 py-2 rounded-md text-sm transition-colors ${
-                            boxStyle.gradientType === 'transparent'
+                        className={`px-4 py-2 rounded-md text-sm transition-colors ${
+                            props.boxStyle.gradientType === 'transparent'
                                 ? 'bg-neutral-700 text-white'
                                 : 'bg-neutral-800 text-neutral-400 hover:bg-neutral-700'
                         }`}
                         onClick={() =>
-                            setBoxStyle({
-                                ...boxStyle,
+                            props.setBoxStyle({
+                                ...props.boxStyle,
                                 gradientType: 'transparent',
                             })
                         }
@@ -209,30 +203,30 @@ const WrapperSidebar = ({
                         Transparent
                     </button>
                     <button
-  className={`px-3 py-2 rounded-md text-sm transition-colors ${
-    boxStyle.gradientType === "conic" 
-      ? "bg-neutral-700 text-white" 
-      : "bg-neutral-800 text-neutral-400 hover:bg-neutral-700"
-  }`}
-  onClick={() => setBoxStyle({ ...boxStyle, gradientType: "conic" })}
->
-  Conic
-</button>
+                        className={`px-4 py-2 rounded-md text-sm transition-colors ${
+                            props.boxStyle.gradientType === "conic" 
+                                ? "bg-neutral-700 text-white" 
+                                : "bg-neutral-800 text-neutral-400 hover:bg-neutral-700"
+                        }`}
+                        onClick={() => props.setBoxStyle({ ...props.boxStyle, gradientType: "conic" })}
+                    >
+                        Conic
+                    </button>
                 </div>
             </div>
             {/* Gradient Angle - أظهر فقط للخطي */}
-            {boxStyle.gradientType === 'linear' && (
-                <div className="mb-5">
+            {props.boxStyle.gradientType === 'linear' && (
+                <div className="px-6 pb-6">
                     <Label className="text-sm font-medium text-neutral-300 mb-2 block">
-                        Gradient Angle ({boxStyle.gradientAngle}°)
+                        Gradient Angle ({props.boxStyle.gradientAngle}°)
                     </Label>
                     <Slider
-                        value={[boxStyle.gradientAngle]}
+                        value={[props.boxStyle.gradientAngle]}
                         min={0}
                         max={360}
                         step={1}
                         onValueChange={(val) =>
-                            setBoxStyle({ ...boxStyle, gradientAngle: val[0] })
+                            props.setBoxStyle({ ...props.boxStyle, gradientAngle: val[0] })
                         }
                         className="w-full"
                     />
@@ -240,16 +234,16 @@ const WrapperSidebar = ({
             )}
 
             {/* Gradient Position - أظهر فقط للدائري */}
-            {boxStyle.gradientType === 'radial' && (
-                <div className="mb-5">
+            {props.boxStyle.gradientType === 'radial' && (
+                <div className="px-6 pb-6">
                     <Label className="text-sm font-medium text-neutral-300 mb-2 block">
                         Position
                     </Label>
                     <Select
-                        value={boxStyle.gradientPosition}
+                        value={props.boxStyle.gradientPosition}
                         onValueChange={(value) =>
-                            setBoxStyle({
-                                ...boxStyle,
+                            props.setBoxStyle({
+                                ...props.boxStyle,
                                 gradientPosition: value,
                             })
                         }
@@ -294,13 +288,13 @@ const WrapperSidebar = ({
             )}
 
             {/* Controls Section */}
-            <div className="p-5 flex-1 space-y-5 overflow-y-auto">
+            <div className="p-6 flex-1 space-y-6 overflow-y-auto">
                 {/* Language */}
                 <div>
                     <Label className="text-sm font-medium text-neutral-300 mb-2 block">
                         Language
                     </Label>
-                    <Select value={language} onValueChange={setLanguage}>
+                    <Select value={props.language} onValueChange={props.setLanguage}>
                         <SelectTrigger className="w-full bg-neutral-800 border-neutral-700 text-white">
                             <SelectValue placeholder="Language" />
                         </SelectTrigger>
@@ -323,7 +317,7 @@ const WrapperSidebar = ({
                     <Label className="text-sm font-medium text-neutral-300 mb-2 block">
                         Theme
                     </Label>
-                    <Select value={theme} onValueChange={setTheme}>
+                    <Select value={props.theme} onValueChange={props.setTheme}>
                         <SelectTrigger className="w-full bg-neutral-800 border-neutral-700 text-white">
                             <SelectValue placeholder="Theme" />
                         </SelectTrigger>
@@ -348,10 +342,10 @@ const WrapperSidebar = ({
                     </Label>
                     <Input
                         type="color"
-                        value={boxStyle.fromColor}
+                        value={props.boxStyle.fromColor}
                         onChange={(e) =>
-                            setBoxStyle({
-                                ...boxStyle,
+                            props.setBoxStyle({
+                                ...props.boxStyle,
                                 fromColor: e.target.value,
                             })
                         }
@@ -365,10 +359,10 @@ const WrapperSidebar = ({
                     </Label>
                     <Input
                         type="color"
-                        value={boxStyle.toColor}
+                        value={props.boxStyle.toColor}
                         onChange={(e) =>
-                            setBoxStyle({
-                                ...boxStyle,
+                            props.setBoxStyle({
+                                ...props.boxStyle,
                                 toColor: e.target.value,
                             })
                         }
@@ -379,15 +373,15 @@ const WrapperSidebar = ({
                 {/* Sliders */}
                 <div>
                     <Label className="text-sm font-medium text-neutral-300 mb-2 block">
-                        Width ({boxStyle.width}px)
+                        Width ({props.boxStyle.width}px)
                     </Label>
                     <Slider
-                        value={[boxStyle.width]}
+                        value={[props.boxStyle.width]}
                         min={400}
                         max={1200}
                         step={10}
                         onValueChange={(val) =>
-                            setBoxStyle({ ...boxStyle, width: val[0] })
+                            props.setBoxStyle({ ...props.boxStyle, width: val[0] })
                         }
                         className="w-full"
                     />
@@ -395,15 +389,15 @@ const WrapperSidebar = ({
 
                 <div>
                     <Label className="text-sm font-medium text-neutral-300 mb-2 block">
-                        Height ({boxStyle.height}px)
+                        Height ({props.boxStyle.height}px)
                     </Label>
                     <Slider
-                        value={[boxStyle.height]}
+                        value={[props.boxStyle.height]}
                         min={200}
                         max={800}
                         step={10}
                         onValueChange={(val) =>
-                            setBoxStyle({ ...boxStyle, height: val[0] })
+                            props.setBoxStyle({ ...props.boxStyle, height: val[0] })
                         }
                         className="w-full"
                     />
@@ -411,15 +405,15 @@ const WrapperSidebar = ({
 
                 <div>
                     <Label className="text-sm font-medium text-neutral-300 mb-2 block">
-                        Border Radius ({boxStyle.borderRadius}px)
+                        Border Radius ({props.boxStyle.borderRadius}px)
                     </Label>
                     <Slider
-                        value={[boxStyle.borderRadius]}
+                        value={[props.boxStyle.borderRadius]}
                         min={0}
                         max={64}
                         step={2}
                         onValueChange={(val) =>
-                            setBoxStyle({ ...boxStyle, borderRadius: val[0] })
+                            props.setBoxStyle({ ...props.boxStyle, borderRadius: val[0] })
                         }
                         className="w-full"
                     />
@@ -428,15 +422,15 @@ const WrapperSidebar = ({
                 {/* Position Sliders */}
                 <div>
                     <Label className="text-sm font-medium text-neutral-300 mb-2 block">
-                        X Position ({boxStyle.x || 0}px)
+                        X Position ({props.boxStyle.x || 0}px)
                     </Label>
                     <Slider
-                        value={[boxStyle.x || 0]}
+                        value={[props.boxStyle.x || 0]}
                         min={-200}
                         max={800}
                         step={5}
                         onValueChange={(val) =>
-                            setBoxStyle({ ...boxStyle, x: val[0] })
+                            props.setBoxStyle({ ...props.boxStyle, x: val[0] })
                         }
                         className="w-full"
                     />
@@ -444,15 +438,15 @@ const WrapperSidebar = ({
 
                 <div>
                     <Label className="text-sm font-medium text-neutral-300 mb-2 block">
-                        Y Position ({boxStyle.y || 0}px)
+                        Y Position ({props.boxStyle.y || 0}px)
                     </Label>
                     <Slider
-                        value={[boxStyle.y || 0]}
+                        value={[props.boxStyle.y || 0]}
                         min={-200}
                         max={600}
                         step={5}
                         onValueChange={(val) =>
-                            setBoxStyle({ ...boxStyle, y: val[0] })
+                            props.setBoxStyle({ ...props.boxStyle, y: val[0] })
                         }
                         className="w-full"
                     />
@@ -461,24 +455,24 @@ const WrapperSidebar = ({
                 {/* Rotation */}
                 <div>
                     <Label className="text-sm font-medium text-neutral-300 mb-2 block">
-                        Rotation ({boxStyle.rotation || 0}°)
+                        Rotation ({props.boxStyle.rotation || 0}°)
                     </Label>
                     <Slider
-                        value={[boxStyle.rotation || 0]}
+                        value={[props.boxStyle.rotation || 0]}
                         min={-180}
                         max={180}
                         step={1}
                         onValueChange={(val) =>
-                            setBoxStyle({ ...boxStyle, rotation: val[0] })
+                            props.setBoxStyle({ ...props.boxStyle, rotation: val[0] })
                         }
                         className="w-full"
                     />
-                    <div className="flex justify-center mt-2">
+                    <div className="flex justify-center mt-3">
                         <button
                             onClick={() =>
-                                setBoxStyle({ ...boxStyle, rotation: 0 })
+                                props.setBoxStyle({ ...props.boxStyle, rotation: 0 })
                             }
-                            className="text-xs text-neutral-400 hover:text-white px-2 py-1 rounded bg-neutral-800 hover:bg-neutral-700"
+                            className="text-xs text-neutral-400 hover:text-white px-3 py-1 rounded bg-neutral-800 hover:bg-neutral-700"
                         >
                             Reset
                         </button>
@@ -486,11 +480,11 @@ const WrapperSidebar = ({
                 </div>
 
                 {/* Reset All Button */}
-                <div className="pt-4 border-t border-neutral-800">
+                <div className="pt-6 border-t border-neutral-800">
                     <button
                         onClick={() =>
-                            setBoxStyle({
-                                ...boxStyle,
+                            props.setBoxStyle({
+                                ...props.boxStyle,
                                 x: 100,
                                 y: 100,
                                 rotation: 0,
@@ -499,7 +493,7 @@ const WrapperSidebar = ({
                                 borderRadius: 24,
                             })
                         }
-                        className="w-full text-sm text-neutral-400 hover:text-white px-3 py-2 rounded bg-neutral-800 hover:bg-neutral-700 transition-colors"
+                        className="w-full text-sm text-neutral-400 hover:text-white px-4 py-2 rounded bg-neutral-800 hover:bg-neutral-700 transition-colors"
                     >
                         Reset Position & Size
                     </button>

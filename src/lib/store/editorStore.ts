@@ -1,10 +1,13 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { 
-  EditorStore, 
   DEFAULT_BOX_STYLE, 
   DEFAULT_CODEBOX_STYLES,
   DEFAULT_USER_PREFERENCES,
+} from '../types/editor';
+
+import type { 
+  EditorStore, 
   BoxStyleProps,
   CodeBoxStyles,
   ExportFormat 

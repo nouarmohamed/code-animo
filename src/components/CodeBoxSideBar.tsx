@@ -9,22 +9,14 @@ import {
     SelectValue,
 } from './ui/select'
 import TypingAnimation from './TypingAnimation'
+import type { CodeBoxSidebarProps } from '../lib/types/editor'
 
-const CodeBoxSidebar = ({
-    codeBoxStyles,
-    setCodeBoxStyles,
-    onBackToBackground,
-    originalCode,
-    animatedCode,
-    setAnimatedCode,
-    isTypingMode,
-    setIsTypingMode,
-}) => {
+const CodeBoxSidebar = ({ ...props }: CodeBoxSidebarProps) => {
     const [activeTab, setActiveTab] = useState('design')
 
     // دوال التحكم
     const handleAlignX = (align) => {
-        let x = codeBoxStyles.x
+        let x = props.codeBoxStyles.x
         switch (align) {
             case 'left':
                 x = 50
@@ -36,11 +28,11 @@ const CodeBoxSidebar = ({
                 x = 750
                 break
         }
-        setCodeBoxStyles({ ...codeBoxStyles, x, alignX: align })
+        props.setCodeBoxStyles({ ...props.codeBoxStyles, x, alignX: align })
     }
 
     const handleAlignY = (align) => {
-        let y = codeBoxStyles.y
+        let y = props.codeBoxStyles.y
         switch (align) {
             case 'top':
                 y = 50
@@ -52,25 +44,25 @@ const CodeBoxSidebar = ({
                 y = 450
                 break
         }
-        setCodeBoxStyles({ ...codeBoxStyles, y, alignY: align })
+        props.setCodeBoxStyles({ ...props.codeBoxStyles, y, alignY: align })
     }
 
     const toggleAutoWidth = () => {
-        setCodeBoxStyles({
-            ...codeBoxStyles,
-            autoWidth: !codeBoxStyles.autoWidth,
+        props.setCodeBoxStyles({
+            ...props.codeBoxStyles,
+            autoWidth: !props.codeBoxStyles.autoWidth,
         })
     }
 
     const toggleAutoHeight = () => {
-        setCodeBoxStyles({
-            ...codeBoxStyles,
-            autoHeight: !codeBoxStyles.autoHeight,
+        props.setCodeBoxStyles({
+            ...props.codeBoxStyles,
+            autoHeight: !props.codeBoxStyles.autoHeight,
         })
     }
 
     return (
-        <aside className="w-80 bg-neutral-900 text-white border-l border-neutral-800 flex flex-col">
+        <aside className="w-72 pr-5 bg-neutral-900 text-white border-l border-neutral-800 flex flex-col">
             {/* Header with Tabs */}
             <div className="p-4 border-b border-neutral-800">
                 <div className="flex gap-1 mb-4">
@@ -105,7 +97,7 @@ const CodeBoxSidebar = ({
                 <div className="flex items-center gap-2 mb-4">
                     <button
                         className="p-2 bg-neutral-800 rounded hover:bg-neutral-700"
-                        onClick={onBackToBackground}
+                        onClick={props.onBackToBackground}
                         title="Back to Background"
                     >
                         ←
@@ -135,10 +127,10 @@ const CodeBoxSidebar = ({
                         </Label>
                         <Input
                             type="number"
-                            value={Math.round(codeBoxStyles.x * 100) / 100}
+                            value={Math.round(props.codeBoxStyles.x * 100) / 100}
                             onChange={(e) =>
-                                setCodeBoxStyles({
-                                    ...codeBoxStyles,
+                                props.setCodeBoxStyles({
+                                    ...props.codeBoxStyles,
                                     x: parseFloat(e.target.value) || 0,
                                 })
                             }
@@ -151,10 +143,10 @@ const CodeBoxSidebar = ({
                         </Label>
                         <Input
                             type="number"
-                            value={Math.round(codeBoxStyles.y * 100) / 100}
+                            value={Math.round(props.codeBoxStyles.y * 100) / 100}
                             onChange={(e) =>
-                                setCodeBoxStyles({
-                                    ...codeBoxStyles,
+                                props.setCodeBoxStyles({
+                                    ...props.codeBoxStyles,
                                     y: parseFloat(e.target.value) || 0,
                                 })
                             }
@@ -170,15 +162,15 @@ const CodeBoxSidebar = ({
                             W
                         </Label>
                         <div className="bg-neutral-800 rounded px-3 py-2 text-sm flex items-center justify-between h-8">
-                            {codeBoxStyles.autoWidth ? (
+                            {props.codeBoxStyles.autoWidth ? (
                                 <span className="text-neutral-400">auto</span>
                             ) : (
                                 <Input
                                     type="number"
-                                    value={codeBoxStyles.width || 450}
+                                    value={props.codeBoxStyles.width || 450}
                                     onChange={(e) =>
-                                        setCodeBoxStyles({
-                                            ...codeBoxStyles,
+                                        props.setCodeBoxStyles({
+                                            ...props.codeBoxStyles,
                                             width:
                                                 parseInt(e.target.value) || 450,
                                         })
@@ -188,7 +180,7 @@ const CodeBoxSidebar = ({
                             )}
                             <button
                                 className={`text-xs ml-2 ${
-                                    codeBoxStyles.autoWidth
+                                    props.codeBoxStyles.autoWidth
                                         ? 'text-blue-400'
                                         : 'text-neutral-400'
                                 }`}
@@ -203,15 +195,15 @@ const CodeBoxSidebar = ({
                             H
                         </Label>
                         <div className="bg-neutral-800 rounded px-3 py-2 text-sm flex items-center justify-between h-8">
-                            {codeBoxStyles.autoHeight ? (
+                            {props.codeBoxStyles.autoHeight ? (
                                 <span className="text-neutral-400">auto</span>
                             ) : (
                                 <Input
                                     type="number"
-                                    value={codeBoxStyles.height || 220}
+                                    value={props.codeBoxStyles.height || 220}
                                     onChange={(e) =>
-                                        setCodeBoxStyles({
-                                            ...codeBoxStyles,
+                                        props.setCodeBoxStyles({
+                                            ...props.codeBoxStyles,
                                             height:
                                                 parseInt(e.target.value) || 220,
                                         })
@@ -221,7 +213,7 @@ const CodeBoxSidebar = ({
                             )}
                             <button
                                 className={`text-xs ml-2 ${
-                                    codeBoxStyles.autoHeight
+                                    props.codeBoxStyles.autoHeight
                                         ? 'text-blue-400'
                                         : 'text-neutral-400'
                                 }`}
@@ -241,10 +233,10 @@ const CodeBoxSidebar = ({
                         </Label>
                         <Input
                             type="number"
-                            value={codeBoxStyles.rotation || 0}
+                            value={props.codeBoxStyles.rotation || 0}
                             onChange={(e) =>
-                                setCodeBoxStyles({
-                                    ...codeBoxStyles,
+                                props.setCodeBoxStyles({
+                                    ...props.codeBoxStyles,
                                     rotation: parseInt(e.target.value) || 0,
                                 })
                             }
@@ -258,10 +250,10 @@ const CodeBoxSidebar = ({
                         <div className="flex items-center gap-2">
                             <Input
                                 type="number"
-                                value={codeBoxStyles.scale || 100}
+                                value={props.codeBoxStyles.scale || 100}
                                 onChange={(e) =>
-                                    setCodeBoxStyles({
-                                        ...codeBoxStyles,
+                                    props.setCodeBoxStyles({
+                                        ...props.codeBoxStyles,
                                         scale: parseInt(e.target.value) || 100,
                                     })
                                 }
@@ -284,10 +276,10 @@ const CodeBoxSidebar = ({
                     </Label>
                     <Input
                         type="color"
-                        value={codeBoxStyles.headerBackgroundColor}
+                        value={props.codeBoxStyles.headerBackgroundColor}
                         onChange={(e) =>
-                            setCodeBoxStyles({
-                                ...codeBoxStyles,
+                            props.setCodeBoxStyles({
+                                ...props.codeBoxStyles,
                                 headerBackgroundColor: e.target.value,
                             })
                         }
@@ -322,7 +314,7 @@ const CodeBoxSidebar = ({
                                         X
                                     </Label>
                                     <Select
-                                        value={codeBoxStyles.alignX || 'center'}
+                                        value={props.codeBoxStyles.alignX || 'center'}
                                         onValueChange={handleAlignX}
                                     >
                                         <SelectTrigger className="w-24 h-6 text-xs bg-neutral-800 border-neutral-700">
@@ -355,7 +347,7 @@ const CodeBoxSidebar = ({
                                         Y
                                     </Label>
                                     <Select
-                                        value={codeBoxStyles.alignY || 'center'}
+                                        value={props.codeBoxStyles.alignY || 'center'}
                                         onValueChange={handleAlignY}
                                     >
                                         <SelectTrigger className="w-24 h-6 text-xs bg-neutral-800 border-neutral-700">
@@ -398,16 +390,16 @@ const CodeBoxSidebar = ({
                                         className="w-4 h-4 bg-neutral-700 rounded-full"
                                         style={{
                                             opacity:
-                                                (codeBoxStyles.opacity || 100) /
+                                                (props.codeBoxStyles.opacity || 100) /
                                                 100,
                                         }}
                                     ></div>
                                     <Input
                                         type="number"
-                                        value={codeBoxStyles.opacity || 100}
+                                        value={props.codeBoxStyles.opacity || 100}
                                         onChange={(e) =>
-                                            setCodeBoxStyles({
-                                                ...codeBoxStyles,
+                                            props.setCodeBoxStyles({
+                                                ...props.codeBoxStyles,
                                                 opacity: Math.max(
                                                     0,
                                                     Math.min(
@@ -449,9 +441,9 @@ const CodeBoxSidebar = ({
                                         className="w-4 h-4 rounded-full"
                                         style={{
                                             border: `${
-                                                codeBoxStyles.borderWidth || 0
+                                                props.codeBoxStyles.borderWidth || 0
                                             }px solid ${
-                                                codeBoxStyles.borderColor ||
+                                                props.codeBoxStyles.borderColor ||
                                                 '#ffffff'
                                             }`,
                                             backgroundColor: 'transparent',
@@ -459,10 +451,10 @@ const CodeBoxSidebar = ({
                                     ></div>
                                     <Input
                                         type="number"
-                                        value={codeBoxStyles.borderWidth || 0}
+                                        value={props.codeBoxStyles.borderWidth || 0}
                                         onChange={(e) =>
-                                            setCodeBoxStyles({
-                                                ...codeBoxStyles,
+                                            props.setCodeBoxStyles({
+                                                ...props.codeBoxStyles,
                                                 borderWidth: Math.max(
                                                     0,
                                                     parseInt(e.target.value) ||
@@ -482,12 +474,12 @@ const CodeBoxSidebar = ({
                                     <Input
                                         type="color"
                                         value={
-                                            codeBoxStyles.borderColor ||
+                                            props.codeBoxStyles.borderColor ||
                                             '#ffffff'
                                         }
                                         onChange={(e) =>
-                                            setCodeBoxStyles({
-                                                ...codeBoxStyles,
+                                            props.setCodeBoxStyles({
+                                                ...props.codeBoxStyles,
                                                 borderColor: e.target.value,
                                             })
                                         }
@@ -559,10 +551,10 @@ const CodeBoxSidebar = ({
                                     </Label>
                                     <Input
                                         type="number"
-                                        value={codeBoxStyles.shadowX || 0}
+                                        value={props.codeBoxStyles.shadowX || 0}
                                         onChange={(e) =>
-                                            setCodeBoxStyles({
-                                                ...codeBoxStyles,
+                                            props.setCodeBoxStyles({
+                                                ...props.codeBoxStyles,
                                                 shadowX:
                                                     parseInt(e.target.value) ||
                                                     0,
@@ -577,10 +569,10 @@ const CodeBoxSidebar = ({
                                     </Label>
                                     <Input
                                         type="number"
-                                        value={codeBoxStyles.shadowY || 0}
+                                        value={props.codeBoxStyles.shadowY || 0}
                                         onChange={(e) =>
-                                            setCodeBoxStyles({
-                                                ...codeBoxStyles,
+                                            props.setCodeBoxStyles({
+                                                ...props.codeBoxStyles,
                                                 shadowY:
                                                     parseInt(e.target.value) ||
                                                     0,
@@ -604,11 +596,11 @@ const CodeBoxSidebar = ({
                                         <Input
                                             type="number"
                                             value={
-                                                codeBoxStyles.paddingTop || 21
+                                                props.codeBoxStyles.paddingTop || 21
                                             }
                                             onChange={(e) =>
-                                                setCodeBoxStyles({
-                                                    ...codeBoxStyles,
+                                                props.setCodeBoxStyles({
+                                                    ...props.codeBoxStyles,
                                                     paddingTop: Math.max(
                                                         0,
                                                         parseInt(
@@ -626,11 +618,11 @@ const CodeBoxSidebar = ({
                                         <Input
                                             type="number"
                                             value={
-                                                codeBoxStyles.paddingRight || 21
+                                                props.codeBoxStyles.paddingRight || 21
                                             }
                                             onChange={(e) =>
-                                                setCodeBoxStyles({
-                                                    ...codeBoxStyles,
+                                                props.setCodeBoxStyles({
+                                                    ...props.codeBoxStyles,
                                                     paddingRight: Math.max(
                                                         0,
                                                         parseInt(
@@ -650,11 +642,11 @@ const CodeBoxSidebar = ({
                                         <Input
                                             type="number"
                                             value={
-                                                codeBoxStyles.paddingLeft || 21
+                                                props.codeBoxStyles.paddingLeft || 21
                                             }
                                             onChange={(e) =>
-                                                setCodeBoxStyles({
-                                                    ...codeBoxStyles,
+                                                props.setCodeBoxStyles({
+                                                    ...props.codeBoxStyles,
                                                     paddingLeft: Math.max(
                                                         0,
                                                         parseInt(
@@ -673,12 +665,12 @@ const CodeBoxSidebar = ({
                                         <Input
                                             type="number"
                                             value={
-                                                codeBoxStyles.paddingBottom ||
+                                                props.codeBoxStyles.paddingBottom ||
                                                 21
                                             }
                                             onChange={(e) =>
-                                                setCodeBoxStyles({
-                                                    ...codeBoxStyles,
+                                                props.setCodeBoxStyles({
+                                                    ...props.codeBoxStyles,
                                                     paddingBottom: Math.max(
                                                         0,
                                                         parseInt(
@@ -698,7 +690,7 @@ const CodeBoxSidebar = ({
                 )}
 
                 {activeTab === 'animation' && (
-                    <div className="p-6">
+                    <div>
                         <div className="text-center text-neutral-400 py-8">
                             <div className="text-4xl mb-4">🎬</div>
                             <h3 className="text-lg mb-2">Animation Controls</h3>
@@ -706,15 +698,15 @@ const CodeBoxSidebar = ({
                                 Animation settings will appear here
                             </p>
                         </div>
+                        <TypingAnimation
+                            originalCode={ props.originalCode }
+                            onAnimatedCodeChange={props.setAnimatedCode}
+                            isAnimating={props.isTypingMode}
+                            setIsAnimating={props.setIsTypingMode}
+                        />
                     </div>
                 )}
             </div>
-            <TypingAnimation
-                originalCode={originalCode}
-                onAnimatedCodeChange={setAnimatedCode}
-                isAnimating={isTypingMode}
-                setIsAnimating={setIsTypingMode}
-            />
         </aside>
     )
 }
